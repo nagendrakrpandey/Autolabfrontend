@@ -42,13 +42,11 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(List.of(
-                "http://localhost:8080",
-                "http://127.0.0.1:8080",
-                "http://localhost:5173",
-                "http://127.0.0.1:5173",
-                "http://localhost:3000",
-                "http://127.0.0.1:3000"
+        configuration.setAllowedOriginPatterns(List.of(
+                "http://localhost:*",
+                "http://127.0.0.1:*",
+                "https://autolabfrontend.onrender.com",
+                "https://*.onrender.com"
         ));
 
         configuration.setAllowedMethods(List.of(
@@ -131,7 +129,8 @@ public class SecurityConfig {
                         // Recent views: authenticated
                         .requestMatchers("/api/recent-views/**").authenticated()
 
-                        // Users: profile/password/self-update authenticated, rest admin only
+                        // Users: first-admin bootstrap checked inside controller, profile/password/self-update authenticated, rest admin only
+                        .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers("/api/users/profile", "/api/users/change-password").authenticated()
                         .requestMatchers(HttpMethod.PUT, "/api/users/*").authenticated()
                         .requestMatchers("/api/users/**").hasRole("ADMIN")

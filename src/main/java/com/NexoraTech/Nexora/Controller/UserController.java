@@ -53,9 +53,18 @@ public class UserController {
                 .anyMatch(a -> "ROLE_ADMIN".equalsIgnoreCase(a.getAuthority()));
     }
 
-    // CREATE USER (ADMIN)
+    // CREATE USER (Bootstrap first ADMIN when none exist; otherwise requires ADMIN role)
     @PostMapping
-    public ResponseEntity<?> createUser(@RequestBody CreateUserRequest request) {
+    public ResponseEntity<?> createUser(
+            @RequestBody CreateUserRequest request,
+            Authentication authentication) {
+
+        boolean adminExists = userRepository.countByRoleIgnoreCase("ADMIN") > 0;
+        if (adminExists && !isAdmin(authentication)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body(Map.of("message", "Admin login required to create users. Pass Authorization: Bearer <admin-token>."));
+        }
+
         if (request.getFullName() == null || request.getFullName().isBlank()
                 || request.getEmail() == null || request.getEmail().isBlank()
                 || request.getPassword() == null || request.getPassword().length() < 6
